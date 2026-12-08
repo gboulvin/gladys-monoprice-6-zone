@@ -1,6 +1,6 @@
 # Monoprice 6-zone
 
-Monoprice 6-zone multi-zone amplifier: source, volume, mute per zone
+Control a Monoprice 6-zone amplifier (and compatible models) from Gladys: power, source, volume and mute for each of the six zones.
 
 ## Installation
 
@@ -10,11 +10,24 @@ Monoprice 6-zone multi-zone amplifier: source, volume, mute per zone
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+The amplifier has an RS-232 serial port (9600 baud, 8N1). A container cannot use a serial port, so connect the amplifier to a **serial-to-network converter** (USR-TCP232, ser2net on a Raspberry Pi, an ESP...) set to 9600 baud, 8N1, in TCP server mode. Then, in the **Configuration** tab:
+
+- **Converter address** and **TCP port**: where the converter listens (port 4999 by default).
+- **Source names**: optional, the names of the six inputs.
+- **Refresh interval**: how often the zones are read (one minute minimum).
+- Use **Test the connection** to check that the amplifier answers.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Six devices, **Monoprice Zone 1** to **Zone 6**, are offered in the discovery screen. Each has **Power**, **Volume** (0 to 100 %), **Mute** and **Source** controls. Changes made from the wall keypads or the amplifier are picked up at the next read.
+
+## Scenes and dashboards
+
+**Triggers**: _Zone switched on or off_ and _Zone source changed_, filtered by zone, state or source. They fire when a change is seen between two reads, not for your own commands.
+
+**Actions**: _Select a zone source_, _Set a zone volume_, _Switch a zone on or off_ and _Switch all zones off_.
+
+**Widget**: _Amplifier zones_ shows the state, source and volume of the six zones, with an all-off button.
 
 ## Help
 
