@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - Monoprice 6-zone integration: six zone devices (power, volume, mute, source) driven over the amplifier's RS-232 protocol through a serial-to-network converter, local only.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, weather driver, and demo scene entries and widget of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-monoprice-6-zone/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-monoprice-6-zone/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-monoprice-6-zone/releases/tag/v1.1.0
