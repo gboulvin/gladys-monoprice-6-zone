@@ -3,147 +3,480 @@
   "type": "device",
   "name": "Monoprice 6-zone",
   "description": {
-    "en": "Monoprice 6-zone multi-zone amplifier: source, volume, mute per zone",
-    "fr": "Intégration Monoprice 6-zone pour Gladys Assistant.",
-    "de": "Monoprice 6-zone-Integration für Gladys Assistant.",
-    "es": "Integración de Monoprice 6-zone para Gladys Assistant."
+    "en": "Control your Monoprice 6-zone amplifier: power, source, volume and mute per zone",
+    "fr": "Pilotez votre ampli Monoprice 6 zones : marche, source, volume et mute par zone",
+    "de": "Steuern Sie Ihren Monoprice-6-Zonen-Verstärker: Ein/Aus, Quelle, Lautstärke, Mute",
+    "es": "Controle su amplificador Monoprice de 6 zonas: encendido, fuente, volumen y mute"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-monoprice-6-zone:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-monoprice-6-zone/main/cover.png",
   "categories": ["multimedia"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "The amplifier is controlled over its RS-232 port, through a serial-to-network converter (USR-TCP232, ser2net...) at 9600 baud. Enter its address and port.",
+        "fr": "L'ampli se pilote par son port RS-232, via un convertisseur série-réseau (USR-TCP232, ser2net...) à 9600 bauds. Indiquez son adresse et son port.",
+        "de": "Der Verstärker wird über den RS-232-Port und einen Seriell-Netzwerk-Konverter (USR-TCP232, ser2net...) mit 9600 Baud gesteuert. Geben Sie Adresse und Port an.",
+        "es": "El amplificador se controla por su puerto RS-232, mediante un conversor serie-red (USR-TCP232, ser2net...) a 9600 baudios. Indique su dirección y puerto."
+      }
     },
     {
-      "key": "latitude",
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Converter address",
+        "fr": "Adresse du convertisseur",
+        "de": "Adresse des Konverters",
+        "es": "Dirección del conversor"
+      },
+      "description": {
+        "en": "IP address or host name of the serial-to-network converter.",
+        "fr": "Adresse IP ou nom d'hôte du convertisseur série-réseau.",
+        "de": "IP-Adresse oder Hostname des Seriell-Netzwerk-Konverters.",
+        "es": "Dirección IP o nombre de host del conversor serie-red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
+    },
+    {
+      "key": "port",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "TCP port",
+        "fr": "Port TCP",
+        "de": "TCP-Port",
+        "es": "Puerto TCP"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "TCP port of the converter (4999 by default).",
+        "fr": "Port TCP du convertisseur (4999 par défaut).",
+        "de": "TCP-Port des Konverters (standardmäßig 4999).",
+        "es": "Puerto TCP del conversor (4999 por defecto)."
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": 4999,
+      "min": 1,
+      "max": 65535
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "sources",
+      "type": "section",
+      "label": {
+        "en": "Source names",
+        "fr": "Noms des sources",
+        "de": "Namen der Quellen",
+        "es": "Nombres de las fuentes"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Name the six inputs as they are wired (optional).",
+        "fr": "Nommez les six entrées comme elles sont câblées (facultatif).",
+        "de": "Benennen Sie die sechs Eingänge wie angeschlossen (optional).",
+        "es": "Nombre las seis entradas como están conectadas (opcional)."
+      }
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "source_1",
+      "type": "string",
+      "label": {
+        "en": "Source 1",
+        "fr": "Source 1",
+        "de": "Quelle 1",
+        "es": "Fuente 1"
+      },
+      "placeholder": {
+        "en": "Source 1",
+        "fr": "Source 1",
+        "de": "Quelle 1",
+        "es": "Fuente 1"
+      },
+      "required": false
+    },
+    {
+      "key": "source_2",
+      "type": "string",
+      "label": {
+        "en": "Source 2",
+        "fr": "Source 2",
+        "de": "Quelle 2",
+        "es": "Fuente 2"
+      },
+      "placeholder": {
+        "en": "Source 2",
+        "fr": "Source 2",
+        "de": "Quelle 2",
+        "es": "Fuente 2"
+      },
+      "required": false
+    },
+    {
+      "key": "source_3",
+      "type": "string",
+      "label": {
+        "en": "Source 3",
+        "fr": "Source 3",
+        "de": "Quelle 3",
+        "es": "Fuente 3"
+      },
+      "placeholder": {
+        "en": "Source 3",
+        "fr": "Source 3",
+        "de": "Quelle 3",
+        "es": "Fuente 3"
+      },
+      "required": false
+    },
+    {
+      "key": "source_4",
+      "type": "string",
+      "label": {
+        "en": "Source 4",
+        "fr": "Source 4",
+        "de": "Quelle 4",
+        "es": "Fuente 4"
+      },
+      "placeholder": {
+        "en": "Source 4",
+        "fr": "Source 4",
+        "de": "Quelle 4",
+        "es": "Fuente 4"
+      },
+      "required": false
+    },
+    {
+      "key": "source_5",
+      "type": "string",
+      "label": {
+        "en": "Source 5",
+        "fr": "Source 5",
+        "de": "Quelle 5",
+        "es": "Fuente 5"
+      },
+      "placeholder": {
+        "en": "Source 5",
+        "fr": "Source 5",
+        "de": "Quelle 5",
+        "es": "Fuente 5"
+      },
+      "required": false
+    },
+    {
+      "key": "source_6",
+      "type": "string",
+      "label": {
+        "en": "Source 6",
+        "fr": "Source 6",
+        "de": "Quelle 6",
+        "es": "Fuente 6"
+      },
+      "placeholder": {
+        "en": "Source 6",
+        "fr": "Source 6",
+        "de": "Quelle 6",
+        "es": "Fuente 6"
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the zones are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des zones, en secondes (une minute minimum).",
+        "de": "Wie oft die Zonen gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de las zonas, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "refresh_zones",
+      "label": {
+        "en": "Refresh the zones now",
+        "fr": "Rafraîchir les zones maintenant",
+        "de": "Zonen jetzt aktualisieren",
+        "es": "Actualizar las zonas ahora"
+      },
+      "timeout_seconds": 30
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "zone_power_changed",
+      "label": {
+        "en": "Zone switched on or off",
+        "fr": "Zone allumée ou éteinte",
+        "de": "Zone ein- oder ausgeschaltet",
+        "es": "Zona encendida o apagada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A zone was switched on or off, for example from the wall keypad.",
+        "fr": "Une zone a été allumée ou éteinte, par exemple depuis le clavier mural.",
+        "de": "Eine Zone wurde ein- oder ausgeschaltet, z. B. über das Wandpanel.",
+        "es": "Una zona se encendió o apagó, por ejemplo desde el teclado de pared."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
         },
         {
-          "key": "target",
+          "key": "power",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumée",
+                "de": "Ein",
+                "es": "Encendida"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteinte",
+                "de": "Aus",
+                "es": "Apagada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "zone",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        },
+        {
+          "key": "power",
+          "type": "string",
+          "label": {
+            "en": "New state (on/off)",
+            "fr": "Nouvel état (on/off)",
+            "de": "Neuer Zustand (on/off)",
+            "es": "Nuevo estado (on/off)"
+          }
+        },
+        {
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume (%)",
+            "fr": "Volume (%)",
+            "de": "Lautstärke (%)",
+            "es": "Volumen (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "zone_source_changed",
+      "label": {
+        "en": "Zone source changed",
+        "fr": "Source d'une zone changée",
+        "de": "Quelle einer Zone geändert",
+        "es": "Fuente de una zona cambiada"
+      },
+      "description": {
+        "en": "The input of a zone was changed, for example from the wall keypad.",
+        "fr": "L'entrée d'une zone a été changée, par exemple depuis le clavier mural.",
+        "de": "Der Eingang einer Zone wurde geändert, z. B. über das Wandpanel.",
+        "es": "La entrada de una zona cambió, por ejemplo desde el teclado de pared."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        },
+        {
+          "key": "source",
+          "type": "multi_select",
+          "label": {
+            "en": "New source",
+            "fr": "Nouvelle source",
+            "de": "Neue Quelle",
+            "es": "Nueva fuente"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "en": "Source 1",
+                "fr": "Source 1",
+                "de": "Quelle 1",
+                "es": "Fuente 1"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "en": "Source 2",
+                "fr": "Source 2",
+                "de": "Quelle 2",
+                "es": "Fuente 2"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "Source 3",
+                "fr": "Source 3",
+                "de": "Quelle 3",
+                "es": "Fuente 3"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "en": "Source 4",
+                "fr": "Source 4",
+                "de": "Quelle 4",
+                "es": "Fuente 4"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "Source 5",
+                "fr": "Source 5",
+                "de": "Quelle 5",
+                "es": "Fuente 5"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "Source 6",
+                "fr": "Source 6",
+                "de": "Quelle 6",
+                "es": "Fuente 6"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        },
+        {
+          "key": "source",
+          "type": "number",
+          "label": {
+            "en": "Source number",
+            "fr": "Numéro de la source",
+            "de": "Nummer der Quelle",
+            "es": "Número de la fuente"
+          }
+        },
+        {
+          "key": "source_name",
+          "type": "string",
+          "label": {
+            "en": "Source name",
+            "fr": "Nom de la source",
+            "de": "Name der Quelle",
+            "es": "Nombre de la fuente"
+          }
+        },
+        {
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume (%)",
+            "fr": "Volume (%)",
+            "de": "Lautstärke (%)",
+            "es": "Volumen (%)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_zone_source",
+      "label": {
+        "en": "Select a zone source",
+        "fr": "Choisir la source d'une zone",
+        "de": "Quelle einer Zone wählen",
+        "es": "Elegir la fuente de una zona"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Switch a zone to one of the six inputs.",
+        "fr": "Bascule une zone sur l'une des six entrées.",
+        "de": "Schaltet eine Zone auf einen der sechs Eingänge.",
+        "es": "Cambia una zona a una de las seis entradas."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -151,29 +484,269 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
           "required": true
+        },
+        {
+          "key": "source",
+          "type": "select",
+          "label": {
+            "en": "Source",
+            "fr": "Source",
+            "de": "Quelle",
+            "es": "Fuente"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "en": "Source 1",
+                "fr": "Source 1",
+                "de": "Quelle 1",
+                "es": "Fuente 1"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "en": "Source 2",
+                "fr": "Source 2",
+                "de": "Quelle 2",
+                "es": "Fuente 2"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "Source 3",
+                "fr": "Source 3",
+                "de": "Quelle 3",
+                "es": "Fuente 3"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "en": "Source 4",
+                "fr": "Source 4",
+                "de": "Quelle 4",
+                "es": "Fuente 4"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "Source 5",
+                "fr": "Source 5",
+                "de": "Quelle 5",
+                "es": "Fuente 5"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "Source 6",
+                "fr": "Source 6",
+                "de": "Quelle 6",
+                "es": "Fuente 6"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "source",
+          "type": "number",
+          "label": {
+            "en": "Source selected",
+            "fr": "Source choisie",
+            "de": "Gewählte Quelle",
+            "es": "Fuente elegida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_zone_volume",
+      "label": {
+        "en": "Set a zone volume",
+        "fr": "Régler le volume d'une zone",
+        "de": "Lautstärke einer Zone einstellen",
+        "es": "Ajustar el volumen de una zona"
+      },
+      "description": {
+        "en": "Set the volume of a zone, from 0 to 100 %.",
+        "fr": "Règle le volume d'une zone, de 0 à 100 %.",
+        "de": "Stellt die Lautstärke einer Zone von 0 bis 100 % ein.",
+        "es": "Ajusta el volumen de una zona, de 0 a 100 %."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": true
+        },
+        {
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume (%)",
+            "fr": "Volume (%)",
+            "de": "Lautstärke (%)",
+            "es": "Volumen (%)"
+          },
+          "required": true,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "outputs": [
+        {
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume applied (%)",
+            "fr": "Volume appliqué (%)",
+            "de": "Eingestellte Lautstärke (%)",
+            "es": "Volumen aplicado (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_zone_power",
+      "label": {
+        "en": "Switch a zone on or off",
+        "fr": "Allumer ou éteindre une zone",
+        "de": "Eine Zone ein- oder ausschalten",
+        "es": "Encender o apagar una zona"
+      },
+      "description": {
+        "en": "Switch one zone of the amplifier on or off.",
+        "fr": "Allume ou éteint une zone de l'amplificateur.",
+        "de": "Schaltet eine Zone des Verstärkers ein oder aus.",
+        "es": "Enciende o apaga una zona del amplificador."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
+          "required": true
+        },
+        {
+          "key": "power",
+          "type": "select",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumée",
+                "de": "Ein",
+                "es": "Encendida"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteinte",
+                "de": "Aus",
+                "es": "Apagada"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "power",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Zone is on",
+            "fr": "Zone allumée",
+            "de": "Zone ist an",
+            "es": "Zona encendida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "all_zones_off",
+      "label": {
+        "en": "Switch all zones off",
+        "fr": "Éteindre toutes les zones",
+        "de": "Alle Zonen ausschalten",
+        "es": "Apagar todas las zonas"
+      },
+      "description": {
+        "en": "Switch the six zones of the amplifier off.",
+        "fr": "Éteint les six zones de l'amplificateur.",
+        "de": "Schaltet alle sechs Zonen des Verstärkers aus.",
+        "es": "Apaga las seis zonas del amplificador."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "zones_off",
+          "type": "number",
+          "label": {
+            "en": "Zones switched off",
+            "fr": "Zones éteintes",
+            "de": "Ausgeschaltete Zonen",
+            "es": "Zonas apagadas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "zones_overview",
+      "label": {
+        "en": "Amplifier zones",
+        "fr": "Zones de l'ampli",
+        "de": "Verstärkerzonen",
+        "es": "Zonas del amplificador"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State, source and volume of the six zones, with an all-off shortcut.",
+        "fr": "État, source et volume des six zones, avec un raccourci pour tout éteindre.",
+        "de": "Zustand, Quelle und Lautstärke der sechs Zonen, mit Alles-aus-Schalter.",
+        "es": "Estado, fuente y volumen de las seis zonas, con atajo para apagar todo."
+      },
+      "icon": "speaker",
+      "action_timeout_seconds": 30
     }
   ]
 }

@@ -1,71 +1,70 @@
-import { test } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { refreshAllZones, resetZoneStatus } from '../src/devices/zone.js';
+import { ZONES_OVERVIEW_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
+import { installFakeAmplifier, removeFakeAmplifier } from './fakeAmplifier.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const config = normalizeConfig({ host: '192.168.1.50', source_3: 'Radio' });
+const widget = WIDGETS[ZONES_OVERVIEW_WIDGET];
+let gladys;
+let amp;
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+beforeEach(() => {
+  gladys = createFakeGladys();
+  amp = installFakeAmplifier();
+  resetZoneStatus();
+});
+afterEach(removeFakeAmplifier);
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
+const getContent = () =>
+  widget.get(gladys, { settings: {}, language: 'en', units: 'metric', config });
+const rows = (content) => content.components.find((c) => c.type === 'status').items;
+
+test('the content is rendered exactly as sent', async () => {
+  assert.deepEqual(validateWidgetContent(await getContent()), []);
+  await refreshAllZones(gladys, config);
   assert.deepEqual(validateWidgetContent(await getContent()), []);
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
+test('zones not read yet show as unknown', async () => {
+  const items = rows(await getContent());
+  assert.equal(items.length, 6);
+  assert.equal(items[0].value.en, 'Unknown');
 });
 
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
-  );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+test('rows show off zones, and source and volume of the zones that are on', async () => {
+  Object.assign(amp.zones.get(12), { power: 1, source: 3, volume: 19 });
+  Object.assign(amp.zones.get(13), { power: 1, mute: 1 });
+  await refreshAllZones(gladys, config);
+  const items = rows(await getContent());
+  assert.equal(items[0].value.en, 'Off');
+  assert.equal(items[1].value, 'Radio · 50 %');
+  assert.equal(items[1].color, 'success');
+  assert.match(items[2].value, /mute/);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
+test('the all-off button switches every zone off and answers a short toast', async () => {
+  for (const z of amp.zones.values()) {
+    z.power = 1;
+  }
   const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+  assert.equal(buttons.length, 1);
+  const message = await widget.action(gladys, {
+    actionKey: buttons[0].action.key,
+    params: buttons[0].action.params ?? {},
+    settings: {},
+    config,
+  });
+  assert.ok(message.en && message.en.length <= 200);
+  assert.ok([...amp.zones.values()].every((z) => z.power === 0));
 });
 
 test('an unknown widget action fails, so the user sees the error', async () => {
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
+    widget.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
     /Unknown widget action/,
   );
 });

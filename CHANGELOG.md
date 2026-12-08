@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Monoprice 6-zone integration, created from the Gladys JavaScript template.
+- Monoprice 6-zone integration: six zone devices (power, volume, mute, source) driven over the amplifier's RS-232 protocol through a serial-to-network converter, local only.
+- Configuration: converter address and port, source names, refresh interval, and "Test the connection" / "Refresh the zones now" buttons.
+- Scene triggers "Zone switched on or off" and "Zone source changed", scene actions to select a source, set the volume, switch a zone or all zones off, and the "Amplifier zones" dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1, unchanged).
+
+### Removed
+
+- The demo devices, weather driver, and demo scene entries and widget of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-monoprice-6-zone/commits/main
